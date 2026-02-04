@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Mening Guruhlarim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI", sans-serif;
+    background:#f4f6fa;
+}
+
+.layout{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:260px;
+    background:#1e1e2f;
+    color:#fff;
+    padding:20px;
+}
+
+.sidebar h2{
+    margin-bottom:30px;
+}
+
+.sidebar a{
+    display:block;
+    color:#cfd2ff;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+    text-decoration:none;
+}
+
+.sidebar a.active,
+.sidebar a:hover{
+    background:#4f46e5;
+    color:#fff;
+}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:30px;
+}
+
+h1{
+    margin-bottom:20px;
+    color:#111827;
+}
+
+/* CARD */
+.card{
+    background:#fff;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.05);
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#f3f4f6;
+    padding:14px;
+    text-align:left;
+}
+
+td{
+    padding:14px;
+    border-bottom:1px solid #e5e7eb;
+}
+
+/* GROUP ROW */
+.group-row{
+    cursor:pointer;
+    background:#f9fafb;
+    transition:0.3s;
+}
+
+.group-row:hover{
+    background:#e0e7ff;
+}
+
+/* STUDENTS */
+.students-wrapper{
+    display:none;
+}
+
+.students-table{
+    width:95%;
+    margin:15px auto;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+}
+
+.students-table th,
+.students-table td{
+    padding:10px;
+    font-size:14px;
+}
+
+.empty{
+    text-align:center;
+    color:#6b7280;
+    padding:20px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .layout{
+        flex-direction:column;
+    }
+    .sidebar{
+        width:100%;
+        display:flex;
+        gap:10px;
+        overflow-x:auto;
+    }
+    .sidebar h2{
+        display:none;
+    }
+    .content{
+        padding:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>EduPay</h2>
+    <a href="/dashboard/teacher/">Dashboard</a>
+    <a href="/education/teacher-groups/" class="active">Guruhlar</a>
+    <a href="{% url 'attendance' %}">Davomat</a>
+    <a href="/salary/teacher/">Oylik</a>
+    <a href="/logout/">Chiqish</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+<h1>Mening Guruhlarim</h1>
+
+<div class="card">
+<table>
+<thead>
+<tr>
+    <th>Guruh</th>
+    <th>Fan</th>
+    <th>Talabalar</th>
+</tr>
+</thead>
+<tbody>
+
+{% for group in groups %}
+<tr class="group-row" data-id="{{ group.id }}">
+    <td>{{ group.name }}</td>
+    <td>{{ group.subject.name }}</td>
+    <td>{{ group.studentgroup_set.count }}</td>
+</tr>
+
+<tr class="students-wrapper" id="students-{{ group.id }}">
+<td colspan="3">
+    <table class="students-table">
+        <thead>
+            <tr>
+                <th>Ism Familiya</th>
+                <th>Email</th>
+                <th>Telefon</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sg in group.studentgroup_set.all %}
+            <tr>
+                <td>{{ sg.student.get_full_name }}</td>
+                <td>{{ sg.student.email }}</td>
+                <td>{{ sg.student.phone_number }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="empty">Talaba yo‘q</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="3" class="empty">Guruhlar topilmadi</td>
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<script>
+document.querySelectorAll('.group-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+        const id = row.dataset.id;
+        const current = document.getElementById('students-'+id);
+
+        document.querySelectorAll('.students-wrapper').forEach(el=>{
+            if(el !== current){
+                el.style.display = 'none';
+            }
+        });
+
+        current.style.display =
+            current.style.display === 'table-row' ? 'none' : 'table-row';
+    });
+});
+</script>
+
+</body>
+</html>

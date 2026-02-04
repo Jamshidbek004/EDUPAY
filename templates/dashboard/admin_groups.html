@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Guruhlar</title>
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family: "Segoe UI", sans-serif;
+    background:#f4f6fa;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width:260px;
+    background:#1e1e2f;
+    color:#fff;
+    padding:20px;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    overflow-y:auto;
+    transition:0.3s;
+}
+.sidebar h2 { font-size:22px; margin-bottom:30px; }
+.sidebar a {
+    display:block;
+    color:#cfd2ff;
+    padding:12px 15px;
+    margin-bottom:10px;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:500;
+    transition:0.3s;
+}
+.sidebar a:hover, .sidebar a.active {
+    background:#4f46e5;
+    color:#fff;
+}
+
+/* SIDEBAR COLLAPSE BUTTON (mobile) */
+#sidebarToggle {
+    display:none;
+    position:fixed;
+    top:15px;
+    left:15px;
+    z-index:1050;
+    background:#1e1e2f;
+    color:#fff;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+}
+
+/* CONTENT */
+.content {
+    margin-left:280px;
+    padding:30px;
+    transition:0.3s;
+}
+
+/* HEADER */
+.content h1 {
+    margin-bottom:25px;
+}
+
+/* GROUP CARD */
+.group-card {
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.05);
+    cursor:pointer;
+    padding:15px 20px;
+    margin-bottom:12px;
+    transition:.2s;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.group-card:hover { transform:translateY(-3px); }
+
+/* STUDENTS TABLE */
+.students-table {
+    display:none;
+    width:100%;
+    margin:10px 0 25px 0;
+    background:#fff;
+    border-radius:12px;
+    overflow:hidden;
+}
+.students-table th, .students-table td {
+    padding:12px 15px;
+    border-bottom:1px solid #e5e7eb;
+}
+.students-table th {
+    background:#f3f4f6;
+    text-align:left;
+}
+.empty {
+    text-align:center;
+    padding:15px;
+    color:#6b7280;
+}
+
+/* RESPONSIVE */
+@media(max-width:992px) {
+    #sidebarToggle { display:block; }
+    .sidebar { left:-260px; }
+    .sidebar.active { left:0; }
+    .content { margin-left:0; padding:20px; }
+}
+
+@media(max-width:576px){
+    .group-card { flex-direction:column; align-items:flex-start; gap:5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR TOGGLE BUTTON -->
+<button id="sidebarToggle">☰ Menyu</button>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3 class="mb-4">EduPay Admin</h3>
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_groups' %}" class="active">Guruhlar</a>
+    <a href="{% url 'admin_students' %}">Talabalar</a>
+    <a href="{% url 'admin_teachers' %}">O‘qituvchilar</a>
+    <a href="{% url 'admin_payments' %}">To‘lovlar</a>
+    <a href="/logout/">Chiqish</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+<h1>Barcha Guruhlar</h1>
+
+{% if groups %}
+    {% for group in groups %}
+    <div class="group-card" data-group="{{ group.id }}">
+        <span>{{ group.name }}</span>
+        <span class="text-muted">{{ group.studentgroup_set.count }} talaba</span>
+    </div>
+
+    <table class="students-table table table-striped table-hover" id="students-{{ group.id }}">
+        <thead>
+            <tr>
+                <th>Ism Familiya</th>
+                <th>Email</th>
+                <th>Telefon</th>
+                <th>Fan</th>
+                <th>O‘qituvchi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sg in group.studentgroup_set.all %}
+            <tr>
+                <td>{{ sg.student.get_full_name }}</td>
+                <td>{{ sg.student.email }}</td>
+                <td>{{ sg.student.phone_number }}</td>
+                <td>{{ group.subject.name }}</td>
+                <td>{{ group.teacher.get_full_name }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty">Bu guruhda o‘quvchi yo‘q</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+{% else %}
+<p class="empty">Hozircha guruhlar mavjud emas</p>
+{% endif %}
+
+</div>
+
+<script>
+$(document).ready(function(){
+    // Toggle talaba jadvali
+    $('.group-card').click(function(){
+        let groupId = $(this).data('group');
+        let table = $('#students-' + groupId);
+
+        $('.students-table').not(table).slideUp();
+        table.slideToggle();
+    });
+
+    // Sidebar toggle (mobile)
+    $('#sidebarToggle').click(function(){
+        $('.sidebar').toggleClass('active');
+    });
+});
+</script>
+
+</body>
+</html>

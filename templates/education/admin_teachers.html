@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - O‘qituvchilar</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body{
+    background:#f4f6fa;
+    font-family:"Segoe UI",sans-serif;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:260px;
+    background:linear-gradient(180deg,#1e1e2f,#2b2b4f);
+    color:#fff;
+    padding:20px;
+    position:fixed;
+    height:100vh;
+}
+.sidebar h2{margin-bottom:30px;}
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#cfd2ff;
+    padding:12px 15px;
+    border-radius:10px;
+    margin-bottom:10px;
+    text-decoration:none;
+    transition:.3s;
+}
+.sidebar a:hover,
+.sidebar a.active{
+    background:#4f46e5;
+    color:#fff;
+}
+
+/* CONTENT */
+.content{
+    margin-left:280px;
+    padding:30px;
+}
+
+/* TOGGLE */
+#sidebarToggle{
+    display:none;
+    position:fixed;
+    top:15px;
+    left:15px;
+    z-index:999;
+    background:#4f46e5;
+    color:#fff;
+    border:none;
+    padding:8px 12px;
+    border-radius:8px;
+}
+
+/* TEACHER CARD */
+.teacher-card{
+    background:#fff;
+    border-radius:18px;
+    padding:18px 22px;
+    box-shadow:0 6px 20px rgba(0,0,0,.06);
+    margin-bottom:15px;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    transition:.25s;
+}
+.teacher-card:hover{
+    transform:translateY(-4px);
+}
+
+/* DETAILS */
+.details-table{
+    display:none;
+    background:#fff;
+    border-radius:16px;
+    margin-bottom:25px;
+    overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,.05);
+}
+.details-table h6{
+    background:#f3f4f6;
+    padding:15px;
+    margin:0;
+    font-weight:600;
+}
+
+/* BADGES */
+.badge-paid{background:#16a34a;}
+.badge-unpaid{background:#dc2626;}
+.badge-total{
+    background:linear-gradient(90deg,#22c55e,#16a34a);
+    font-size:14px;
+}
+
+/* EMPTY */
+.empty{
+    text-align:center;
+    padding:15px;
+    color:#6b7280;
+}
+
+/* RESPONSIVE */
+@media(max-width:992px){
+    #sidebarToggle{display:block;}
+    .sidebar{left:-260px;}
+    .sidebar.active{left:0;}
+    .content{margin-left:0;padding:20px;}
+}
+@media(max-width:576px){
+    .teacher-card{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+    }
+}
+</style>
+</head>
+<body>
+
+<button id="sidebarToggle"><i class="bi bi-list"></i></button>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>🎓 EduPay</h2>
+    <a href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="{% url 'admin_groups' %}"><i class="bi bi-people"></i> Guruhlar</a>
+    <a href="{% url 'admin_students' %}"><i class="bi bi-person"></i> Talabalar</a>
+    <a href="{% url 'admin_teachers' %}" class="active"><i class="bi bi-person-badge"></i> O‘qituvchilar</a>
+    <a href="{% url 'admin_payments' %}"><i class="bi bi-cash-coin"></i> To‘lovlar</a>
+    <a href="/logout/"><i class="bi bi-box-arrow-right"></i> Chiqish</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+<h1 class="mb-4">👨‍🏫 O‘qituvchilar ro‘yxati</h1>
+
+{% for item in teacher_data %}
+{% with teacher=item.teacher %}
+
+<div class="teacher-card" data-teacher="{{ teacher.id }}">
+    <div>
+        <strong>{{ teacher.get_full_name }}</strong><br>
+        <small class="text-muted"><i class="bi bi-envelope"></i> {{ teacher.email }}</small>
+    </div>
+    <span class="badge badge-total">
+        💰 {{ item.total_paid }} so‘m
+    </span>
+</div>
+
+<div class="details-table" id="details-{{ teacher.id }}">
+    <h6>📚 Guruhlar</h6>
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Guruh</th>
+                <th>Fan</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for group in teacher.group_set.all %}
+            <tr>
+                <td>{{ group.name }}</td>
+                <td>{{ group.subject.name }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="2" class="empty">Guruh yo‘q</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h6>💰 Oyliklar</h6>
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr>
+                <th>Oy</th>
+                <th>Miqdor</th>
+                <th>Holat</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for salary in item.salaries %}
+            <tr>
+                <td>{{ salary.month|date:"F Y" }}</td>
+                <td>{{ salary.amount }} so‘m</td>
+                <td>
+                    {% if salary.is_paid %}
+                        <span class="badge badge-paid">✅ To‘langan</span>
+                    {% else %}
+                        <span class="badge badge-unpaid">❌ Qarzdor</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3" class="empty">Oylik yo‘q</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endwith %}
+{% endfor %}
+
+</div>
+
+<script>
+$(function(){
+    $('.teacher-card').click(function(){
+        let id=$(this).data('teacher');
+        let table=$('#details-'+id);
+        $('.details-table').not(table).slideUp();
+        table.slideToggle();
+    });
+
+    $('#sidebarToggle').click(function(){
+        $('.sidebar').toggleClass('active');
+    });
+});
+</script>
+
+</body>
+</html>

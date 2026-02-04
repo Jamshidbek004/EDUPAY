@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ month_name }} oyi to‘lovlari</title>
+
+<style>
+body{
+    font-family:Segoe UI, sans-serif;
+    background:#f4f6fa;
+    padding:20px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.header h2{
+    margin:0;
+}
+
+.back-btn{
+    background:#4f46e5;
+    color:#fff;
+    padding:10px 16px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.back-btn:hover{
+    opacity:.9;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.05);
+}
+
+table{
+    width:100%;
+    min-width:800px;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:14px;
+    border-bottom:1px solid #e5e7eb;
+    text-align:left;
+    white-space:nowrap;
+}
+
+th{
+    background:#f3f4f6;
+    font-size:14px;
+    color:#374151;
+}
+
+td{
+    font-size:15px;
+}
+
+.status-paid{
+    color:#166534;
+    font-weight:600;
+}
+
+.status-unpaid{
+    color:#991b1b;
+    font-weight:600;
+}
+
+.empty{
+    text-align:center;
+    color:#6b7280;
+    padding:40px;
+    background:#fff;
+    border-radius:12px;
+}
+
+@media (max-width:768px){
+    th,td{
+        padding:10px;
+        font-size:14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>{{ month_name }} oyi to‘lovlari</h2>
+    <a href="{% url 'teacher_dashboard' %}" class="back-btn">← Orqaga</a>
+</div>
+
+{% if payments %}
+<div class="table-wrapper">
+<table>
+    <thead>
+        <tr>
+            <th>Ism Familiya</th>
+            <th>Telefon</th>
+            <th>Guruh</th>
+            <th>Fan</th>
+            <th>Summa</th>
+            <th>Holat</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in payments %}
+        <tr>
+            <td>{{ p.student_group.student.get_full_name }}</td>
+            <td>{{ p.student_group.student.phone_number|default:"-" }}</td>
+            <td>{{ p.student_group.group.name }}</td>
+            <td>{{ p.student_group.group.subject }}</td>
+            <td>{{ p.amount }} so‘m</td>
+            <td>
+                {% if p.is_paid %}
+                    <span class="status-paid">To‘langan</span>
+                {% else %}
+                    <span class="status-unpaid">Qarzdor</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Bu oyda to‘lovlar mavjud emas</p>
+{% endif %}
+
+</body>
+</html>

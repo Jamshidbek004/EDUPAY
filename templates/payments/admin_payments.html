@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – To‘lovlar</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI", sans-serif;
+    background:#f4f6fa;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:260px;
+    background:#1e1e2f;
+    color:#fff;
+    padding:20px;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+}
+.sidebar a{
+    display:block;
+    color:#cfd2ff;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+    text-decoration:none;
+}
+.sidebar a:hover,
+.sidebar a.active{
+    background:#4f46e5;
+    color:#fff;
+}
+
+/* CONTENT */
+.content{
+    margin-left:280px;
+    padding:30px;
+}
+
+/* FILTER CARD */
+.filter-card{
+    background:#fff;
+    padding:20px;
+    border-radius:16px;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);
+    margin-bottom:25px;
+}
+
+/* TABLE */
+.table-card{
+    background:#fff;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);
+}
+
+.badge-paid{ background:#dcfce7; color:#15803d; }
+.badge-unpaid{ background:#fee2e2; color:#b91c1c; }
+
+/* RESPONSIVE */
+@media(max-width:992px){
+    .sidebar{ display:none; }
+    .content{ margin-left:0; padding:20px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3 class="mb-4">EduPay Admin</h3>
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_groups' %}">Guruhlar</a>
+    <a href="{% url 'admin_students' %}">Talabalar</a>
+    <a href="{% url 'admin_teachers' %}">O‘qituvchilar</a>
+    <a href="{% url 'admin_payments' %}" class="active">To‘lovlar</a>
+    <a href="/logout/">Chiqish</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<h1 class="mb-4">To‘lovlar</h1>
+
+<!-- FILTER -->
+<div class="filter-card">
+<form method="get" class="row g-3">
+    <div class="col-md-5">
+        <label class="form-label">Guruh</label>
+        <select name="group" class="form-select">
+            <option value="all">Barcha guruhlar</option>
+            {% for g in groups %}
+            <option value="{{ g.id }}" {% if selected_group == g.id|stringformat:"s" %}selected{% endif %}>
+                {{ g.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-5">
+        <label class="form-label">Oy</label>
+        <select name="month" class="form-select">
+            <option value="all">Barcha oylar</option>
+            {% for m in "123456789101112"|make_list %}
+            <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>
+                {{ m }}-oy
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100">Ko‘rsatish</button>
+    </div>
+</form>
+</div>
+
+<!-- TABLE -->
+<div class="table-card">
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Talaba</th>
+            <th>Guruh</th>
+            <th>Fan</th>
+            <th>O‘qituvchi</th>
+            <th>Oy</th>
+            <th>Summa</th>
+            <th>Holat</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in payments %}
+        <tr>
+            <td>{{ p.student_group.student.get_full_name }}</td>
+            <td>{{ p.student_group.group.name }}</td>
+            <td>{{ p.student_group.group.subject.name }}</td>
+            <td>{{ p.student_group.group.teacher.get_full_name }}</td>
+            <td>{{ p.month|date:"m.Y" }}</td>
+            <td>{{ p.amount }} so‘m</td>
+            <td>
+                {% if p.is_paid %}
+                <span class="badge badge-paid">To‘langan</span>
+                {% else %}
+                <span class="badge badge-unpaid">To‘lanmagan</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" class="text-center text-muted">To‘lovlar topilmadi</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+</div>
+</body>
+</html>

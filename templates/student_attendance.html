@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Mening Davomatim – EduPay PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI", sans-serif;
+    background:#eef2f7;
+}
+
+/* LAYOUT */
+.layout{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:260px;
+    background:#1e1e2f;
+    color:#fff;
+    padding:20px;
+    flex-shrink:0;
+}
+.sidebar h2{
+    margin-bottom:30px;
+    font-size:22px;
+    font-weight:bold;
+}
+.sidebar a{
+    display:block;
+    color:#cfd2ff;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+    text-decoration:none;
+    transition:.3s;
+}
+.sidebar a.active,
+.sidebar a:hover{
+    background:#4f46e5;
+    color:#fff;
+    font-weight:bold;
+}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:30px;
+}
+
+/* HEADER */
+h1{
+    color:#111827;
+    margin-bottom:25px;
+}
+
+/* CARD */
+.card{
+    background:#fff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,.05);
+}
+
+/* GROUP ROW */
+.group-row{
+    cursor:pointer;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    transition:.3s;
+    background:linear-gradient(135deg,#f5f7fa,#e4e6eb);
+    font-weight:600;
+    position:relative;
+}
+.group-row span{
+    font-weight:400;
+    font-size:14px;
+    color:#374151;
+}
+.group-row::before{
+    content:'📌';
+    margin-right:8px;
+}
+
+/* HOVER EFFECT */
+.group-row:hover{
+    background:linear-gradient(135deg,#c7d2fe,#818cf8);
+    color:#fff;
+}
+
+/* ABSENCE TABLE */
+.absence-wrapper{
+    display:none;
+    margin-bottom:20px;
+    animation: fadeIn 0.3s ease-in-out;
+}
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+table{
+    width:95%;
+    margin:10px auto;
+    border-collapse:collapse;
+    border-radius:12px;
+    overflow:hidden;
+}
+th{
+    background:#f3f4f6;
+    padding:12px;
+    text-align:left;
+}
+td{
+    padding:12px;
+    border-bottom:1px solid #e5e7eb;
+}
+.badge-absent{
+    background:#ef4444;
+    color:#fff;
+    padding:5px 12px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:600;
+    display:inline-block;
+}
+.empty{
+    text-align:center;
+    color:#6b7280;
+    padding:15px;
+    font-style:italic;
+    font-size:14px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .layout{ flex-direction:column; }
+    .sidebar{
+        width:100%;
+        display:flex;
+        gap:10px;
+        overflow-x:auto;
+        padding:10px;
+    }
+    .sidebar h2{ display:none; }
+    .content{ padding:20px; }
+    table{ width:100%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>EduPay</h2>
+    <a href="{% url 'student_dashboard' %}">Dashboard</a>
+    <a href="{% url 'student_groups' %}">Guruhlarim</a>
+    <a href="{% url 'student_attendance' %}" class="active">Davomat</a>
+    <a href="{% url 'student_payments' %}">To‘lovlar</a>
+    <a href="/logout/">Chiqish</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+<h1>Mening Davomatim 📊</h1>
+
+<div class="card">
+
+{% for item in data %}
+<div class="group-row" data-id="{{ item.group.id }}">
+    <strong>📚 {{ item.group.name }}</strong>
+    <span>📝 {{ item.group.subject.name }}</span>
+</div>
+
+<div class="absence-wrapper" id="absences-{{ item.group.id }}">
+<table>
+    <thead>
+        <tr>
+            <th>Sana 📅</th>
+            <th>Holat ❌</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in item.absent_days %}
+        <tr>
+            <td>{{ a.date|date:"d.m.Y" }}</td>
+            <td><span class="badge-absent">Kelmadi 🚫</span></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2" class="empty">Kelmagan kunlar yo‘q 🎉</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% empty %}
+<p class="empty">Siz hech qaysi guruhga biriktirilmagansiz 😅</p>
+{% endfor %}
+
+</div>
+</div>
+</div>
+
+<script>
+document.querySelectorAll('.group-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+        const id = row.dataset.id;
+        const current = document.getElementById('absences-'+id);
+
+        // Boshqa guruhlarni yopish
+        document.querySelectorAll('.absence-wrapper').forEach(el=>{
+            if(el !== current){
+                el.style.display = 'none';
+            }
+        });
+
+        // O'zini toggle
+        current.style.display =
+            current.style.display === 'block' ? 'none' : 'block';
+    });
+});
+</script>
+
+</body>
+</html>

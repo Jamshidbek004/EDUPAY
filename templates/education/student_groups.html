@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>EduPay PRO - Mening Guruhlarim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6fa;
+    margin: 0;
+}
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: #1e1e2f;
+    color: #fff;
+    padding: 20px;
+    flex-shrink: 0;
+}
+.sidebar h2 {
+    font-size: 22px;
+    margin-bottom: 30px;
+}
+.sidebar a {
+    display: block;
+    color: #cfd2ff;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+.sidebar a.active,
+.sidebar a:hover {
+    background: #4f46e5;
+    color: #fff;
+    font-weight: bold;
+}
+
+/* CONTENT */
+.content {
+    flex: 1;
+    padding: 30px;
+}
+/* CARD */
+.card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.05);
+    margin-bottom: 20px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+}
+thead th {
+    background: #4f46e5;
+    color: #fff;
+    text-align: left;
+    padding: 12px;
+}
+tbody td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.empty {
+    text-align: center;
+    padding: 20px;
+    color: #6b7280;
+}
+
+/* RESPONSIV */
+@media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .content { margin-left: 0; padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>EduPay PRO</h2>
+        <a href="{% url 'student_dashboard' %}">Dashboard</a>
+        <a href="{% url 'student_groups' %}" class="active">Mening Guruhlarim</a>
+        <a href="{% url 'student_attendance' %}" >Davomat</a>
+        <a href="{% url 'student_payments' %}">To‘lovlar</a>
+        <a href="{% url 'logout' %}">Chiqish</a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+        <h1 class="mb-4">Mening Guruhlarim</h1>
+
+        <div class="card">
+            <table>
+    <thead>
+        <tr>
+            <th>Guruh nomi</th>
+            <th>O‘qituvchi</th>
+            <th>Fan</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sg in groups %}
+        <tr>
+            <td>{{ sg.group.name }}</td>
+            <td>{{ sg.group.teacher.get_full_name }}</td>
+            <td>
+                {% if sg.group.subject %}
+                    {{ sg.group.subject.name }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="empty">
+                Siz hech qaysi guruhga biriktirilmagansiz
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

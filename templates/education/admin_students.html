@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Talabalar</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family:"Segoe UI", sans-serif;
+    background:#f4f6fa;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width:260px;
+    background:#1e1e2f;
+    color:#fff;
+    padding:20px;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    overflow-y:auto;
+}
+.sidebar a {
+    display:block;
+    color:#cfd2ff;
+    padding:12px 15px;
+    margin-bottom:10px;
+    text-decoration:none;
+    border-radius:8px;
+}
+.sidebar a:hover,
+.sidebar a.active {
+    background:#4f46e5;
+    color:#fff;
+}
+
+/* MOBILE */
+#sidebarToggle {
+    display:none;
+    position:fixed;
+    top:15px;
+    left:15px;
+    z-index:1050;
+    background:#1e1e2f;
+    color:#fff;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+}
+
+/* CONTENT */
+.content {
+    margin-left:280px;
+    padding:30px;
+}
+
+/* FILTER */
+.filter-box {
+    background:#fff;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.05);
+    margin-bottom:25px;
+}
+
+/* STUDENT CARD */
+.student-card {
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.05);
+    cursor:pointer;
+    padding:15px 20px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.student-card:hover {
+    transform:translateY(-3px);
+}
+
+/* DETAILS */
+.details-table {
+    display:none;
+    margin-bottom:25px;
+    background:#fff;
+    border-radius:12px;
+    overflow:hidden;
+}
+.details-table th {
+    background:#f3f4f6;
+}
+.empty {
+    text-align:center;
+    padding:15px;
+    color:#6b7280;
+}
+
+/* RESPONSIVE */
+@media(max-width:992px) {
+    #sidebarToggle { display:block; }
+    .sidebar { left:-260px; }
+    .sidebar.active { left:0; }
+    .content { margin-left:0; }
+}
+@media(max-width:576px) {
+    .student-card {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:5px;
+    }
+}
+</style>
+</head>
+<body>
+
+<button id="sidebarToggle">☰</button>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h4 class="mb-4">EduPay Admin</h4>
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_groups' %}">Guruhlar</a>
+    <a href="{% url 'admin_students' %}" class="active">Talabalar</a>
+    <a href="{% url 'admin_teachers' %}">O‘qituvchilar</a>
+    <a href="{% url 'admin_payments' %}">To‘lovlar</a>
+</div>
+
+<div class="content">
+<h1 class="mb-4">Talabalar</h1>
+
+<!-- FILTER -->
+<div class="filter-box">
+    <div class="row g-3">
+        <div class="col-md-5">
+            <input type="text" id="searchInput" class="form-control" placeholder="Ism yoki email bo‘yicha qidirish">
+        </div>
+        <div class="col-md-4">
+            <select id="groupFilter" class="form-select">
+                <option value="">Barcha guruhlar</option>
+                {% for group in groups %}
+                    <option value="{{ group.name }}">{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button id="clearFilter" class="btn btn-outline-secondary">Tozalash</button>
+        </div>
+    </div>
+</div>
+
+<!-- STUDENTS -->
+{% for student in students %}
+<div class="student-wrapper"
+     data-name="{{ student.get_full_name|lower }}"
+     data-email="{{ student.email|lower }}"
+     data-groups="{% for sg in student.studentgroup_set.all %}{{ sg.group.name }} {% endfor %}">
+
+    <div class="student-card" data-student="{{ student.id }}">
+        <strong>{{ student.get_full_name }}</strong>
+        <span class="text-muted">{{ student.email }}</span>
+    </div>
+
+    <table class="details-table table table-striped" id="details-{{ student.id }}">
+        <thead>
+            <tr>
+                <th>Guruh</th>
+                <th>Fan</th>
+                <th>O‘qituvchi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for sg in student.studentgroup_set.all %}
+            <tr>
+                <td>{{ sg.group.name }}</td>
+                <td>{{ sg.group.subject.name }}</td>
+                <td>{{ sg.group.teacher.get_full_name }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3" class="empty">Guruh biriktirilmagan</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% empty %}
+<p class="empty">Talabalar yo‘q</p>
+{% endfor %}
+</div>
+
+<script>
+$(function(){
+
+    // Talaba ochish/yopish
+    $('.student-card').click(function(){
+        let id = $(this).data('student');
+        let table = $('#details-' + id);
+        $('.details-table').not(table).slideUp();
+        table.slideToggle();
+    });
+
+    // Sidebar
+    $('#sidebarToggle').click(function(){
+        $('.sidebar').toggleClass('active');
+    });
+
+    // FILTER
+    function filterStudents(){
+        let search = $('#searchInput').val().toLowerCase();
+        let group = $('#groupFilter').val();
+
+        $('.student-wrapper').each(function(){
+            let name = $(this).data('name');
+            let email = $(this).data('email');
+            let groups = $(this).data('groups');
+
+            let matchSearch = name.includes(search) || email.includes(search);
+            let matchGroup = !group || groups.includes(group);
+
+            $(this).toggle(matchSearch && matchGroup);
+        });
+    }
+
+    $('#searchInput').on('keyup', filterStudents);
+    $('#groupFilter').on('change', filterStudents);
+
+    // CLEAR
+    $('#clearFilter').click(function(){
+        $('#searchInput').val('');
+        $('#groupFilter').val('');
+        filterStudents();
+    });
+
+});
+</script>
+
+</body>
+</html>
